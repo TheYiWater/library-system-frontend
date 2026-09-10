@@ -53,7 +53,7 @@ function goRegister() {
         </el-button>
         <div style="text-align:center; margin-top: 15px;">
           <span style="color:#909399; font-size: 14px;">没有账号？</span>
-          <el-button link type="primary" @click="goRegister">立即注册(先用 Postman 注册)</el-button>
+          <el-link type="primary" @click="router.push('/register')">立即注册</el-link>
         </div>
       </el-form>
     </el-card>
