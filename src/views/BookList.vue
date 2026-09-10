@@ -9,6 +9,8 @@ const size = ref(10)
 const searchTitle = ref('')
 const searchAuthor = ref('')
 const loading = ref(false)
+const detailVisible = ref(false)
+const currentBook = ref({})
 async function loadBooks() {
   loading.value = true
   try {
@@ -18,11 +20,8 @@ async function loadBooks() {
     const res = await request.get('/books', { params })
     books.value = res.data.list
     total.value = res.data.total
-  } catch (e) {
-    console.error(e)
-  } finally {
-    loading.value = false
-  }
+  } catch (e) { console.error(e) }
+  finally { loading.value = false }
 }
 async function handleBorrow(book) {
   if (book.stock <= 0) { ElMessage.warning('库存不足'); return }
@@ -34,14 +33,12 @@ async function handleBorrow(book) {
 }
 function handleSearch() { page.value = 1; loadBooks() }
 function handlePageChange(p) { page.value = p; loadBooks() }
+function handleDetail(book) { currentBook.value = book; detailVisible.value = true }
 onMounted(loadBooks)
 </script>
 
 <template>
   <div>
-    <div style="background:yellow; padding:6px; margin-bottom:10px; font-size:12px;">
-      调试: books.length={{ books.length }}, total={{ total }}
-    </div>
     <el-card style="margin-bottom: 20px;">
       <el-form inline>
         <el-form-item label="书名">
@@ -64,8 +61,9 @@ onMounted(loadBooks)
         <el-table-column prop="publisher" label="出版社" width="150" />
         <el-table-column prop="stock" label="库存" width="80" />
         <el-table-column prop="total" label="总量" width="80" />
-        <el-table-column label="操作" width="120">
+        <el-table-column label="操作" width="180">
           <template #default="scope">
+            <el-button type="info" size="small" @click="handleDetail(scope.row)">详情</el-button>
             <el-button type="primary" size="small" @click="handleBorrow(scope.row)" :disabled="scope.row.stock<=0">借阅</el-button>
           </template>
         </el-table-column>
@@ -80,5 +78,22 @@ onMounted(loadBooks)
         @size-change="loadBooks"
         @current-change="handlePageChange" />
     </el-card>
+    <el-dialog v-model="detailVisible" title="图书详情" width="480px">
+      <el-descriptions :column="1" border>
+        <el-descriptions-item label="编号">{{ currentBook.id }}</el-descriptions-item>
+        <el-descriptions-item label="书名">{{ currentBook.title }}</el-descriptions-item>
+        <el-descriptions-item label="作者">{{ currentBook.author }}</el-descriptions-item>
+        <el-descriptions-item label="ISBN">{{ currentBook.isbn }}</el-descriptions-item>
+        <el-descriptions-item label="分类ID">{{ currentBook.categoryId }}</el-descriptions-item>
+        <el-descriptions-item label="出版社">{{ currentBook.publisher }}</el-descriptions-item>
+        <el-descriptions-item label="库存/总量">{{ currentBook.stock }} / {{ currentBook.total }}</el-descriptions-item>
+        <el-descriptions-item label="创建时间">{{ currentBook.createTime }}</el-descriptions-item>
+        <el-descriptions-item label="更新时间">{{ currentBook.updateTime }}</el-descriptions-item>
+      </el-descriptions>
+      <template #footer>
+        <el-button @click="detailVisible=false">关 闭</el-button>
+        <el-button type="primary" @click="handleBorrow(currentBook); detailVisible=false" :disabled="currentBook.stock<=0">借阅</el-button>
+      </template>
+    </el-dialog>
   </div>
 </template>

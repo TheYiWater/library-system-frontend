@@ -36,6 +36,7 @@ onMounted(loadRecords)
     <el-table :data="records" v-loading="loading" stripe>
       <el-table-column prop="id" label="记录ID" width="80" />
       <el-table-column prop="bookId" label="图书ID" width="80" />
+      <el-table-column prop="bookTitle" label="书名" min-width="150" show-overflow-tooltip />
       <el-table-column prop="borrowTime" label="借阅时间" width="180" />
       <el-table-column prop="dueTime" label="应还时间" width="180" />
       <el-table-column label="归还时间" width="180">
